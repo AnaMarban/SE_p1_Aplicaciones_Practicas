@@ -1,8 +1,3 @@
-# 002_QuickSort.py
-# Ordena completamente todas las actividades usando QuickSort (explícito)
-# Funciona con agenda.json generado por 001_InsertionSort.py
-# Actividad = {day, time, place}
-
 from __future__ import annotations
 import json, os
 from typing import Any, Callable, Dict, List, Tuple
@@ -18,20 +13,20 @@ def time_to_minutes(t: str) -> int:
     return int(hh) * 60 + int(mm)
 
 def key_fn(item: Dict[str, str]) -> Tuple[int, int]:
-    # Orden total: día, luego hora
     return (day_index(item["day"]), time_to_minutes(item["time"]))
 
 def load_data() -> Dict:
     if not os.path.exists(JSON_FILE):
-        raise FileNotFoundError(f"No existe {JSON_FILE}. Primero ejecuta 001_InsertionSort.py.")
+        raise FileNotFoundError("No existe agenda.json. Ejecuta 001_InsertionSort.py primero.")
     with open(JSON_FILE, "r", encoding="utf-8") as f:
-        return json.load(f)
+        data = json.load(f)
+    data.setdefault("activities", [])
+    return data
 
 def save_data(data: Dict) -> None:
     with open(JSON_FILE, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
 
-# -------- QuickSort explícito --------
 def partition(arr: List[Any], lo: int, hi: int, keyf: Callable[[Any], Any]) -> int:
     pivot = keyf(arr[hi])
     i = lo - 1
@@ -54,14 +49,13 @@ def main():
     acts: List[Dict[str, str]] = data.get("activities", [])
 
     if len(acts) <= 1:
-        print("No hay suficientes actividades para ordenar.")
+        print("No hay suficientes registros para ordenar.")
         return
 
     quicksort(acts, 0, len(acts) - 1, key_fn)
     data["activities"] = acts
     save_data(data)
 
-    print("✅ Actividades ordenadas con QuickSort y guardadas en agenda.json\n")
     for a in acts:
         print(f"{a['day']:10} {a['time']:5} | {a['place']}")
 

@@ -30,6 +30,22 @@
     "Super|Trabajo": {
       "no": 18,
       "yes": 35
+    },
+    "Casa|Gym": {
+      "no": 12,
+      "yes": 20
+    },
+    "CETI|Gym": {
+      "no": 18,
+      "yes": 30
+    },
+    "Trabajo|Gym": {
+      "no": 15,
+      "yes": 25
+    },
+    "Gym|Super": {
+      "no": 10,
+      "yes": 18
     }
   },
   "activities": [
@@ -46,16 +62,16 @@
     {
       "day": "Lunes",
       "time": "14:00",
+      "place": "Casa"
+    },
+    {
+      "day": "Lunes",
+      "time": "15:00",
       "place": "CETI"
     },
     {
       "day": "Lunes",
       "time": "22:00",
-      "place": "Gym"
-    },
-    {
-      "day": "Lunes",
-      "time": "23:00",
       "place": "Casa"
     },
     {
@@ -70,18 +86,58 @@
     },
     {
       "day": "Martes",
-      "time": "08:00",
+      "time": "07:00",
+      "place": "Casa"
+    },
+    {
+      "day": "Martes",
+      "time": "09:00",
       "place": "Trabajo"
     },
     {
       "day": "Martes",
-      "time": "14:00",
+      "time": "16:00",
       "place": "CETI"
     },
     {
-      "day": "Martes",
-      "time": "20:00",
+      "day": "Jueves",
+      "time": "05:00",
       "place": "Casa"
+    },
+    {
+      "day": "Jueves",
+      "time": "07:00",
+      "place": "Trabajo"
+    },
+    {
+      "day": "Jueves",
+      "time": "13:00",
+      "place": "Gym"
+    },
+    {
+      "day": "Jueves",
+      "time": "14:00",
+      "place": "Casa"
+    },
+    {
+      "day": "Jueves",
+      "time": "16:00",
+      "place": "CETI"
+    },
+    {
+      "day": "Jueves",
+      "time": "22:00",
+      "place": "Casa"
+    },
+    {
+      "day": "Viernes",
+      "time": "05:00",
+      "place": "Gym"
+    },
+    {
+      "day": "Sábado",
+      "time": "07:00",
+      "place": "Trabajo"
     },
     {
       "day": "Domingo",
@@ -95,7 +151,12 @@
     },
     {
       "day": "Domingo",
-      "time": "15:00",
+      "time": "12:00",
+      "place": "Casa"
+    },
+    {
+      "day": "Domingo",
+      "time": "13:00",
       "place": "Super"
     }
   ]
