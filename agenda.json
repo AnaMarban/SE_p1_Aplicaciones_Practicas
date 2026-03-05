@@ -1,0 +1,102 @@
+{
+  "places": [
+    "Casa",
+    "CETI",
+    "Gym",
+    "Trabajo",
+    "Super"
+  ],
+  "edges": {
+    "Casa|CETI": {
+      "no": 25,
+      "yes": 45
+    },
+    "CETI|Super": {
+      "no": 10,
+      "yes": 15
+    },
+    "Casa|Super": {
+      "no": 30,
+      "yes": 50
+    },
+    "Casa|Trabajo": {
+      "no": 30,
+      "yes": 45
+    },
+    "CETI|Trabajo": {
+      "no": 35,
+      "yes": 50
+    },
+    "Super|Trabajo": {
+      "no": 18,
+      "yes": 35
+    }
+  },
+  "activities": [
+    {
+      "day": "Lunes",
+      "time": "05:00",
+      "place": "Casa"
+    },
+    {
+      "day": "Lunes",
+      "time": "07:00",
+      "place": "Trabajo"
+    },
+    {
+      "day": "Lunes",
+      "time": "14:00",
+      "place": "CETI"
+    },
+    {
+      "day": "Lunes",
+      "time": "22:00",
+      "place": "Gym"
+    },
+    {
+      "day": "Lunes",
+      "time": "23:00",
+      "place": "Casa"
+    },
+    {
+      "day": "Martes",
+      "time": "05:00",
+      "place": "Casa"
+    },
+    {
+      "day": "Martes",
+      "time": "06:00",
+      "place": "Gym"
+    },
+    {
+      "day": "Martes",
+      "time": "08:00",
+      "place": "Trabajo"
+    },
+    {
+      "day": "Martes",
+      "time": "14:00",
+      "place": "CETI"
+    },
+    {
+      "day": "Martes",
+      "time": "20:00",
+      "place": "Casa"
+    },
+    {
+      "day": "Domingo",
+      "time": "05:00",
+      "place": "Casa"
+    },
+    {
+      "day": "Domingo",
+      "time": "10:00",
+      "place": "Gym"
+    },
+    {
+      "day": "Domingo",
+      "time": "15:00",
+      "place": "Super"
+    }
+  ]
+}

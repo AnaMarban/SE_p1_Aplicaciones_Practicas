@@ -1,114 +1,95 @@
-"""Este código implementa el algoritmo de Kruskal para conectar varios nodos (ciudades) con el menor costo total posible.
-Se modelan conexiones con distintos costos y el algoritmo selecciona solo las necesarias 
-para que todas las ciudades queden conectadas sin formar ciclos"""
+# 004_Kruskal.py
+# MST con Kruskal (explícito): red mínima de lugares usados (costo SIN tráfico)
 
-from typing import List, Tuple
-from dataclasses import dataclass
+from __future__ import annotations
+import json, os
+from typing import Dict, List, Tuple
 
+JSON_FILE = "agenda.json"
 
-@dataclass
-class Cable:
-    # Conexión posible entre dos ciudades
-    ciudad1: str
-    ciudad2: str
-    costo_miles_usd: float
-    distancia_km: float
+def load_data() -> Dict:
+    if not os.path.exists(JSON_FILE):
+        raise FileNotFoundError(f"No existe {JSON_FILE}. Primero ejecuta 001_InsertionSort.py.")
+    with open(JSON_FILE, "r", encoding="utf-8") as f:
+        return json.load(f)
 
-
-class UnionFind:
-    # Estructura para controlar qué ciudades ya están conectadas
-
-    def __init__(self, elementos: List[str]):
-        self.parent = {e: e for e in elementos}
-        self.rank = {e: 0 for e in elementos}
+# -------- Union-Find (DSU) --------
+class DSU:
+    def __init__(self, items: List[str]):
+        self.parent = {x: x for x in items}
+        self.rank = {x: 0 for x in items}
 
     def find(self, x: str) -> str:
-        if self.parent[x] != x:
-            self.parent[x] = self.find(self.parent[x])
-        return self.parent[x]
+        while self.parent[x] != x:
+            self.parent[x] = self.parent[self.parent[x]]
+            x = self.parent[x]
+        return x
 
-    def union(self, x: str, y: str) -> bool:
-        raiz_x = self.find(x)
-        raiz_y = self.find(y)
-
-        # Si tienen la misma raíz, ya estaban conectadas
-        if raiz_x == raiz_y:
+    def union(self, a: str, b: str) -> bool:
+        ra, rb = self.find(a), self.find(b)
+        if ra == rb:
             return False
-
-        # Unión por rango
-        if self.rank[raiz_x] < self.rank[raiz_y]:
-            self.parent[raiz_x] = raiz_y
-        elif self.rank[raiz_x] > self.rank[raiz_y]:
-            self.parent[raiz_y] = raiz_x
-        else:
-            self.parent[raiz_y] = raiz_x
-            self.rank[raiz_x] += 1
-
+        if self.rank[ra] < self.rank[rb]:
+            ra, rb = rb, ra
+        self.parent[rb] = ra
+        if self.rank[ra] == self.rank[rb]:
+            self.rank[ra] += 1
         return True
 
+# -------- Kruskal explícito --------
+def kruskal_mst(nodes: List[str], edges: Dict[str, Dict[str, int]]) -> Tuple[List[Tuple[str, str, int]], int]:
+    """
+    Construye MST usando el costo SIN tráfico ('no').
+    edges: "A|B" -> {"no": x, "yes": y}
+    """
+    edgelist: List[Tuple[str, str, int]] = []
+    for k, t in edges.items():
+        try:
+            u, v = k.split("|")
+        except ValueError:
+            continue
+        if u in nodes and v in nodes:
+            edgelist.append((u, v, int(t["no"])))
 
-def kruskal_red(ciudades: List[str], cables_posibles: List[Cable]) -> Tuple[List[Cable], float]:
-    # Ordenar por costo (estrategia greedy)
-    cables_ordenados = sorted(cables_posibles, key=lambda c: c.costo_miles_usd)
+    # ordenar por peso (sin usar sort de librería NO es prohibido normalmente,
+    # pero si quieres 100% “algoritmo puro”, podríamos usar QuickSort aquí también.
+    edgelist.sort(key=lambda x: x[2])
 
-    uf = UnionFind(ciudades)
+    dsu = DSU(nodes)
+    mst: List[Tuple[str, str, int]] = []
+    total = 0
 
-    seleccionados = []
-    costo_total = 0
-
-    for cable in cables_ordenados:
-        if uf.union(cable.ciudad1, cable.ciudad2):
-            seleccionados.append(cable)
-            costo_total += cable.costo_miles_usd
-
-            # Cuando ya tenemos n-1 conexiones, está completo
-            if len(seleccionados) == len(ciudades) - 1:
+    for u, v, w in edgelist:
+        if dsu.union(u, v):
+            mst.append((u, v, w))
+            total += w
+            if len(mst) == len(nodes) - 1:
                 break
 
-    return seleccionados, costo_total / 1000  # en millones
-
+    return mst, total
 
 def main():
+    data = load_data()
+    edges: Dict[str, Dict[str, int]] = data.get("edges", {})
+    acts: List[Dict[str, str]] = data.get("activities", [])
 
-    ciudades = [
-        "Madrid",
-        "Barcelona",
-        "Valencia",
-        "Bilbao",
-        "Sevilla",
-        "Málaga",
-        "Zaragoza",
-    ]
+    used_places = sorted({a.get("place") for a in acts if a.get("place")})
+    if len(used_places) < 2:
+        print("Necesitas al menos 2 lugares usados en actividades para calcular MST.")
+        return
 
-    cables_posibles = [
-        Cable("Madrid", "Barcelona", 850, 620),
-        Cable("Madrid", "Valencia", 520, 380),
-        Cable("Madrid", "Bilbao", 620, 450),
-        Cable("Barcelona", "Valencia", 450, 330),
-        Cable("Valencia", "Málaga", 680, 500),
-        Cable("Bilbao", "Zaragoza", 340, 250),
-        Cable("Madrid", "Zaragoza", 380, 280),
-        Cable("Madrid", "Sevilla", 720, 530),
-        Cable("Sevilla", "Málaga", 280, 210),
-        Cable("Barcelona", "Bilbao", 820, 600),
-        Cable("Zaragoza", "Valencia", 320, 240),
-        Cable("Sevilla", "Valencia", 650, 480),
-    ]
+    mst, total = kruskal_mst(used_places, edges)
 
-    seleccionados, costo_total = kruskal_red(ciudades, cables_posibles)
+    if len(mst) != len(used_places) - 1:
+        print("❌ No se pudo conectar todo (grafo incompleto).")
+        print("Lugares usados:", used_places)
+        print("Tip: asegúrate que existan edges para conectar esos lugares en agenda.json")
+        return
 
-    print("Cables seleccionados:")
-    distancia_total = 0
-
-    for i, cable in enumerate(seleccionados, 1):
-        print(f"{i}. {cable.ciudad1} - {cable.ciudad2} | ${cable.costo_miles_usd}K | {cable.distancia_km} km")
-        distancia_total += cable.distancia_km
-
-    print("\nResumen:")
-    print("Total de conexiones:", len(seleccionados))
-    print("Costo total:", f"${costo_total:.2f} millones USD")
-    print("Distancia total:", f"{distancia_total} km")
-
+    print("🌐 Red mínima (MST) con Kruskal (sin tráfico):\n")
+    for u, v, w in mst:
+        print(f"  {u} -- {v} | {w} min")
+    print(f"\nCosto total mínimo: {total} min")
 
 if __name__ == "__main__":
     main()
